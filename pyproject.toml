@@ -1,0 +1,12 @@
+
+[project]
+name = "enterprise-ai-super-agent"
+version = "0.1.0"
+description = "An enterprise multi-agent AI assistant built with LangChain and LangGraph"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "langchain>=1.5,<2.0",
+    "langchain-google-genai>=4.5,<5.0",
+    "langgraph>=1.2,<2.0",
+    "python-dotenv>=1.2,<2.0",
+]
