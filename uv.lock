@@ -164,6 +164,7 @@ dependencies = [
     { name = "langchain" },
     { name = "langchain-google-genai" },
     { name = "langgraph" },
+    { name = "pydantic" },
     { name = "python-dotenv" },
 ]
 
@@ -172,6 +173,7 @@ requires-dist = [
     { name = "langchain", specifier = ">=1.5,<2.0" },
     { name = "langchain-google-genai", specifier = ">=4.5,<5.0" },
     { name = "langgraph", specifier = ">=1.2,<2.0" },
+    { name = "pydantic", specifier = ">=2.14.4" },
     { name = "python-dotenv", specifier = ">=1.2,<2.0" },
 ]
 
