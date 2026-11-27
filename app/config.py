@@ -15,6 +15,13 @@ LLM_MODEL = os.getenv(
 )
 
 
+# Embedding Configuration
+EMBEDDING_MODEL = os.getenv(
+    "EMBEDDING_MODEL",
+    "gemini-embedding-001",
+)
+
+
 # PostgreSQL Configuration
 POSTGRES_HOST = os.getenv(
     "POSTGRES_HOST",
