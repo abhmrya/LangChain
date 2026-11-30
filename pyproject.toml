@@ -5,6 +5,7 @@ version = "0.1.0"
 description = "An enterprise multi-agent AI assistant built with LangChain and LangGraph"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "grandalf>=0.8",
     "langchain>=1.5,<2.0",
     "langchain-chroma>=1.2.0",
     "langchain-community>=0.4.2",

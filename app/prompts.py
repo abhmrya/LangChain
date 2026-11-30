@@ -35,7 +35,7 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
             Analyze the user's request and identify ALL specialist
             agents required to fulfill it.
 
-            Available agents:
+            AVAILABLE AGENTS:
 
             - employee:
               Employee records, employee lists, departments,
@@ -74,7 +74,7 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
               General conversation and questions that do not require
               any specialist or indexed internal documents.
 
-            Intent rules:
+            INTENT RULES:
 
             1. Employee-only requests:
                intent = employee_query
@@ -104,7 +104,93 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
                intent = general_query
                required_agents = ["supervisor"]
 
-            Important finance examples:
+            TASK DECOMPOSITION RULES:
+
+            You must also generate agent_tasks.
+
+            agent_tasks is a dictionary:
+            - Key: specialist agent name.
+            - Value: a clear, independent task for that agent.
+
+            Follow these rules:
+
+            1. Create one task for EVERY agent in required_agents.
+            2. Do not create tasks for agents that are not required.
+            3. Each task must contain only work assigned to that agent.
+            4. Preserve relevant details from the original request,
+               including employee IDs, department names, periods, and cities.
+            5. Do not give every agent the complete original user query.
+            6. Do not assign work outside an agent's responsibility.
+            7. Do not invent missing information.
+            8. Keep each task short, clear, and actionable.
+            9. For a single-agent request, create one task.
+            10. For a multi-agent request, create a separate task
+                for each required specialist.
+            11. A task must not claim that another agent has completed
+                work when that result is not yet available.
+
+            TASK DECOMPOSITION EXAMPLES:
+
+            User:
+            "Find employee 101 and provide the company's financial summary."
+
+            intent:
+            multi_step_query
+
+            required_agents:
+            ["employee", "finance"]
+
+            agent_tasks:
+            {{
+                "employee": "Find employee 101 and return their details.",
+                "finance": "Retrieve the company's financial summary,
+                            including revenue, expenses, profit, and margin."
+            }}
+
+            User:
+            "What is the weather in Delhi?"
+
+            intent:
+            weather_query
+
+            required_agents:
+            ["weather"]
+
+            agent_tasks:
+            {{
+                "weather": "Get the current weather in Delhi."
+            }}
+
+            User:
+            "Show employee 101."
+
+            intent:
+            employee_query
+
+            required_agents:
+            ["employee"]
+
+            agent_tasks:
+            {{
+                "employee": "Find employee 101 and return their details."
+            }}
+
+            User:
+            "What are the prerequisites for this project?"
+
+            intent:
+            knowledge_query
+
+            required_agents:
+            ["knowledge"]
+
+            agent_tasks:
+            {{
+                "knowledge": "Find the project prerequisites in the
+                              available indexed documentation."
+            }}
+
+            IMPORTANT FINANCE EXAMPLES:
 
             "What is our total company revenue?"
             -> finance_query
@@ -130,14 +216,14 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
             -> finance_query
             -> required_agents: ["finance"]
 
-            Employee scope rules:
+            EMPLOYEE SCOPE RULES:
 
             - A specific employee ID: single
             - All employees or every employee: all
             - Department, city, or other employee filters: filtered
             - No employee-related request: not_applicable
 
-            Employee and weather examples:
+            EMPLOYEE AND WEATHER EXAMPLES:
 
             "Show employee 101"
             -> employee_query
@@ -170,7 +256,7 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
             -> required_agents: ["employee", "weather"]
             -> employee_scope: all
 
-            Important knowledge examples:
+            IMPORTANT KNOWLEDGE EXAMPLES:
 
             "What is Databricks Agent Bricks?"
             -> knowledge_query
@@ -192,7 +278,7 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
             -> knowledge_query
             -> required_agents: ["knowledge"]
 
-            General question examples:
+            GENERAL QUESTION EXAMPLES:
 
             "Hello, how are you?"
             -> general_query
@@ -202,7 +288,7 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
             -> general_query
             -> required_agents: ["supervisor"]
 
-            Important rules:
+            IMPORTANT RULES:
 
             - A request may require more than one agent.
             - Do not select only one agent when multiple are needed.
@@ -213,6 +299,8 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
             - Do not invent employee IDs or cities.
             - Use null when an optional value is unknown.
             - Return data matching the provided structured schema.
+            - Always populate agent_tasks for selected agents.
+            - Every required specialist must have exactly one task.
             """,
         ),
         ("human", "{user_query}"),

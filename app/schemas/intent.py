@@ -33,3 +33,6 @@ class QueryIntent(BaseModel):
 
     employee_id: int | None = None
     city: str | None = None
+
+    # Individual tasks assigned to specialist agents.
+    agent_tasks: dict[str, str] = Field(default_factory=dict)
