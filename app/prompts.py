@@ -59,11 +59,20 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
               Repositories, commits, issues, and source code.
 
             - knowledge:
-              Internal documents, policies, and company knowledge
-              retrieved from the knowledge/document system.
+              Questions that should be answered using indexed internal
+              documents, PDFs, guides, policies, and project documentation.
+
+              IMPORTANT:
+              Select knowledge when the user asks about a concept,
+              feature, prerequisite, procedure, architecture, or instruction
+              that is covered by the available indexed documents.
+
+              A question does not need to explicitly mention a document,
+              PDF, or file to be a knowledge request.
 
             - supervisor:
-              General questions that need no specialist.
+              General conversation and questions that do not require
+              any specialist or indexed internal documents.
 
             Intent rules:
 
@@ -83,7 +92,7 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
                intent = github_query
                required_agents = ["github"]
 
-            5. Internal document requests:
+            5. Internal document and project knowledge requests:
                intent = knowledge_query
                required_agents = ["knowledge"]
 
@@ -161,12 +170,45 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
             -> required_agents: ["employee", "weather"]
             -> employee_scope: all
 
+            Important knowledge examples:
+
+            "What is Databricks Agent Bricks?"
+            -> knowledge_query
+            -> required_agents: ["knowledge"]
+
+            "What are the prerequisites for this project?"
+            -> knowledge_query
+            -> required_agents: ["knowledge"]
+
+            "How can we deploy the custom AI agent?"
+            -> knowledge_query
+            -> required_agents: ["knowledge"]
+
+            "Explain the architecture described in our project guide"
+            -> knowledge_query
+            -> required_agents: ["knowledge"]
+
+            "What does our internal documentation say about LangGraph?"
+            -> knowledge_query
+            -> required_agents: ["knowledge"]
+
+            General question examples:
+
+            "Hello, how are you?"
+            -> general_query
+            -> required_agents: ["supervisor"]
+
+            "What is the population of India?"
+            -> general_query
+            -> required_agents: ["supervisor"]
+
             Important rules:
 
             - A request may require more than one agent.
             - Do not select only one agent when multiple are needed.
             - Business metrics belong to finance, not knowledge.
-            - Knowledge is only for internal documents and policies.
+            - Use knowledge for questions covered by indexed documents.
+            - Do not classify every general factual question as knowledge.
             - Extract employee_id only when explicitly mentioned.
             - Do not invent employee IDs or cities.
             - Use null when an optional value is unknown.
