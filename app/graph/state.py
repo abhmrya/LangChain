@@ -65,6 +65,7 @@ class AgentState(TypedDict):
     weather_data: dict | None
     finance_data: dict | None
     knowledge_data: dict | None
+    github_data: str | None
 
     # Final response and errors
     final_answer: str | None

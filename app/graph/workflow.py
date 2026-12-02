@@ -16,6 +16,7 @@ from app.graph.nodes import (
     finalize_weather_workers_node,
     finance_node,
     knowledge_node,
+    github_node,
     route_after_specialist,
     aggregate_results_node,
     unsupported_node,
@@ -38,6 +39,7 @@ def route_after_supervisor(state: AgentState):
         "weather",
         "finance",
         "knowledge",
+        "github",
     }
 
     if not required_agents:
@@ -125,6 +127,7 @@ def create_employee_graph():
     builder.add_node("weather_seq", weather_node)
     builder.add_node("finance_seq", finance_node)
     builder.add_node("knowledge_seq", knowledge_node)
+    builder.add_node("github_seq", github_node)
 
     # Parallel employee-finance nodes
     builder.add_node("employee_parallel", employee_node)
@@ -173,6 +176,7 @@ def create_employee_graph():
             "weather": "weather_seq",
             "finance": "finance_seq",
             "knowledge": "knowledge_seq",
+            "github": "github_seq",
             "unsupported": "unsupported",
             "end": END,
         },
@@ -196,6 +200,7 @@ def create_employee_graph():
         "weather": "weather_seq",
         "finance": "finance_seq",
         "knowledge": "knowledge_seq",
+        "github": "github_seq",
         "aggregate": "aggregate",
         "end": END,
     }
@@ -229,6 +234,7 @@ def create_employee_graph():
         "weather_seq",
         "finance_seq",
         "knowledge_seq",
+        "github_seq",
     ):
         builder.add_conditional_edges(
             specialist,

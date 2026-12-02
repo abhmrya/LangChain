@@ -1,3 +1,4 @@
+
 import time
 
 from app.tools.weather import get_current_weather
@@ -11,6 +12,7 @@ from app.agents.employee import EmployeeAgent
 from app.agents.weather import WeatherAgent
 from app.agents.finance import FinanceAgent
 from app.agents.knowledge import KnowledgeAgent
+from app.agents.github import GitHubAgent
 
 
 # --------------------------------------------------
@@ -22,6 +24,7 @@ employee_agent = EmployeeAgent()
 weather_agent = WeatherAgent()
 finance_agent = FinanceAgent()
 knowledge_agent = KnowledgeAgent()
+github_agent = GitHubAgent()
 
 
 # --------------------------------------------------
@@ -112,6 +115,7 @@ def supervisor_node(state: AgentState) -> dict:
             # Reset other specialist results.
             "finance_data": None,
             "knowledge_data": None,
+            "github_data": None,
             "final_answer": None,
 
             "error": None,
@@ -277,20 +281,18 @@ def weather_worker_node(state: AgentState) -> dict:
         except Exception as error:
 
             error_message = str(error)
+
             is_retryable = any(
                 keyword in error_message.lower()
                 for keyword in retryable_errors
             )
 
-            # Do not retry permanent errors.
             if not is_retryable:
                 break
 
-            # Stop when all attempts are exhausted.
             if attempt == max_attempts:
                 break
 
-            # Exponential backoff: 1 second, then 2 seconds.
             delay = 2 ** (attempt - 1)
             time.sleep(delay)
 
@@ -301,7 +303,7 @@ def weather_worker_node(state: AgentState) -> dict:
             f"{attempt} attempt(s): {error_message}"
         ]
     }
-    
+
 
 # --------------------------------------------------
 # 7. Collect Parallel Weather Results
@@ -394,7 +396,33 @@ def knowledge_node(state: AgentState) -> dict:
 
 
 # --------------------------------------------------
-# 10. Aggregation
+# 10. GitHub Specialist
+# --------------------------------------------------
+
+def github_node(state: AgentState) -> dict:
+    try:
+        task = state["agent_tasks"].get(
+            "github",
+            state["user_query"],
+        )
+
+        response = github_agent.invoke(task)
+
+        return {
+            "github_data": response,
+            "completed_agents": ["github"],
+        }
+
+    except Exception as error:
+        return {
+            "agent_errors": [
+                f"GitHub agent failed: {error}"
+            ]
+        }
+
+
+# --------------------------------------------------
+# 11. Aggregation
 # --------------------------------------------------
 
 def aggregate_results_node(state: AgentState) -> dict:
@@ -427,6 +455,11 @@ def aggregate_results_node(state: AgentState) -> dict:
             else:
                 results.append(str(knowledge))
 
+        elif agent == "github" and state.get("github_data"):
+            results.append(
+                state["github_data"]
+            )
+
     if state["agent_errors"]:
         results.append(
             "Some specialist agents encountered errors:\n"
@@ -453,7 +486,7 @@ def aggregate_results_node(state: AgentState) -> dict:
 
 
 # --------------------------------------------------
-# 11. Unsupported Request
+# 12. Unsupported Request
 # --------------------------------------------------
 
 def unsupported_node(state: AgentState) -> dict:
@@ -471,7 +504,7 @@ def unsupported_node(state: AgentState) -> dict:
 
 
 # --------------------------------------------------
-# 12. Sequential Specialist Routing
+# 13. Sequential Specialist Routing
 # --------------------------------------------------
 
 def route_after_specialist(state: AgentState) -> str:
