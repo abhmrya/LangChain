@@ -1,4 +1,6 @@
 
+import json
+
 from langchain_core.messages import (
     HumanMessage,
     SystemMessage,
@@ -47,12 +49,14 @@ class EmployeeAgent:
             self.tools
         )
 
-    def invoke(self, user_query: str) -> str:
+    def invoke_with_data(self, user_query: str) -> dict:
 
         messages = [
             SystemMessage(content=EMPLOYEE_SYSTEM_PROMPT),
             HumanMessage(content=user_query),
         ]
+
+        employee_records = []
 
         # Tool execution loop
         for _ in range(5):
@@ -61,9 +65,12 @@ class EmployeeAgent:
 
             messages.append(response)
 
-            # Return final answer when no tool is requested.
+            # Return both the final answer and structured records.
             if not response.tool_calls:
-                return response.text
+                return {
+                    "answer": response.text,
+                    "employees": employee_records,
+                }
 
             # Execute only authorized employee tools.
             for tool_call in response.tool_calls:
@@ -83,6 +90,26 @@ class EmployeeAgent:
                     tool_call["args"]
                 )
 
+                # Convert the tool's JSON string into Python data.
+                try:
+                    parsed_result = json.loads(str(result))
+                except (TypeError, json.JSONDecodeError):
+                    parsed_result = None
+
+                # Collect structured employee records.
+                if isinstance(parsed_result, dict):
+
+                    if "employee_id" in parsed_result:
+                        employee_records.append(parsed_result)
+
+                    elif isinstance(
+                        parsed_result.get("employees"),
+                        list,
+                    ):
+                        employee_records.extend(
+                            parsed_result["employees"]
+                        )
+
                 messages.append(
                     ToolMessage(
                         content=str(result),
@@ -93,3 +120,7 @@ class EmployeeAgent:
         raise RuntimeError(
             "Maximum tool execution rounds exceeded."
         )
+
+    def invoke(self, user_query: str) -> str:
+        result = self.invoke_with_data(user_query)
+        return result["answer"]

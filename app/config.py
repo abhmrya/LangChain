@@ -52,3 +52,7 @@ if not POSTGRES_PASSWORD:
     raise ValueError(
         "POSTGRES_PASSWORD is missing from the .env file."
     )
+
+
+# GitHub Configuration
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")

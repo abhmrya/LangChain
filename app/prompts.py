@@ -301,6 +301,23 @@ INTENT_CLASSIFICATION_PROMPT = ChatPromptTemplate.from_messages(
             - Return data matching the provided structured schema.
             - Always populate agent_tasks for selected agents.
             - Every required specialist must have exactly one task.
+
+            CONVERSATION CONTEXT RULES:
+
+            - The input may contain previous conversation messages and a current user question.
+            - Use previous conversation messages to understand references such as:
+            "he", "she", "that employee", "his city", "their department",
+            "same employee", and "that information".
+            - The current user question determines what the user wants now.
+            - Use previous messages only to resolve missing context, not to override
+            the current question.
+            - Reuse an employee ID or city from previous messages when the current
+            question clearly refers to that employee or city.
+            - Do not assume that a previous employee or topic is relevant when
+            the current question is unrelated.
+            - If the conversation does not provide enough information to resolve
+            a reference, do not invent missing details.
+            
             """,
         ),
         ("human", "{user_query}"),
